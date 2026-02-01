@@ -4,9 +4,9 @@ Welcome to the Knowledge Base Platform documentation!
 
 ## Quick Links
 
-- 🔗 **[API Documentation](API_DOCUMENTATION.md)** - Complete API reference with examples
-- ⚡ **[Endpoints Quick Reference](ENDPOINTS_QUICK_REFERENCE.md)** - Quick lookup table
-- 🗺️ **[API Map](API_MAP.md)** - Visual structure and data flow diagrams
+- 🔗 **[API Documentation](API-Documentation)** - Complete API reference with examples
+- ⚡ **[Endpoints Quick Reference](Quick-Reference)** - Quick lookup table
+- 🗺️ **[API Map](API-Map)** - Visual structure and data flow diagrams
 
 ## Interactive Documentation
 
@@ -213,9 +213,9 @@ curl -X POST http://localhost:8004/api/v1/settings/reset
 
 ### Typical Development Flow
 
-1. **Read** [API Map](API_MAP.md) to understand system architecture
-2. **Reference** [Quick Reference](ENDPOINTS_QUICK_REFERENCE.md) for endpoint details
-3. **Deep Dive** [API Documentation](API_DOCUMENTATION.md) for complete specifications
+1. **Read** [API Map](API-Map) to understand system architecture
+2. **Reference** [Quick Reference](Quick-Reference) for endpoint details
+3. **Deep Dive** [API Documentation](API-Documentation) for complete specifications
 4. **Test** using Swagger UI at http://localhost:8004/docs
 
 ### Before Creating New Endpoints
@@ -227,66 +227,14 @@ curl -X POST http://localhost:8004/api/v1/settings/reset
 
 ---
 
-## Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                     FastAPI Application                 │
-│                                                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │   Document   │  │     Chat     │  │  Knowledge   │  │
-│  │   API        │  │     API      │  │   Base API   │  │
-│  └──────────────┘  └──────────────┘  └──────────────┘  │
-└─────────────────────────────────────────────────────────┘
-           ↓                  ↓                  ↓
-┌─────────────────────────────────────────────────────────┐
-│                    Core Services Layer                   │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │  Document    │  │   Retrieval  │  │  Assistant   │  │
-│  │  Processor   │  │   Engine     │  │  Manager     │  │
-│  └──────────────┘  └──────────────┘  └──────────────┘  │
-└─────────────────────────────────────────────────────────┘
-           ↓                                      ↓
-┌──────────────────────┐            ┌──────────────────────┐
-│   Qdrant Vector DB   │            │   PostgreSQL DB      │
-│   - Embeddings       │            │   - Metadata         │
-│   - Similarity       │            │   - Documents        │
-└──────────────────────┘            └──────────────────────┘
-           ↓
-┌──────────────────────┐
-│   OpenSearch         │
-│   - BM25 Index       │
-│   - Lexical Search   │
-└──────────────────────┘
-```
-
----
-
-## Additional Resources
-
-### Project Documentation
-
-- [Main README](../README.md) - Project overview
-- [CLAUDE.md](../CLAUDE.md) - Development guide
-- [Architecture](ARCHITECTURE.md) - System architecture (if exists)
-- [Deployment](DEPLOYMENT.md) - Deployment guide (if exists)
-
-### External Resources
-
-- [FastAPI Documentation](https://fastapi.tiangolo.com/)
-- [Qdrant Documentation](https://qdrant.tech/documentation/)
-- [OpenAI API Reference](https://platform.openai.com/docs/api-reference)
-
----
-
 ## Support
 
 ### Getting Help
 
 - **API Issues:** Check error response `detail` and `suggestion` fields
-- **Integration:** See examples in [API Documentation](API_DOCUMENTATION.md)
-- **Quick Answers:** Use [Quick Reference](ENDPOINTS_QUICK_REFERENCE.md)
-- **Architecture:** Review [API Map](API_MAP.md)
+- **Integration:** See examples in [API Documentation](API-Documentation)
+- **Quick Answers:** Use [Quick Reference](Quick-Reference)
+- **Architecture:** Review [API Map](API-Map)
 
 ### Reporting Issues
 
