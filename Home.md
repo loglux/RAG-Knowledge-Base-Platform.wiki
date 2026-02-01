@@ -3,6 +3,7 @@
 Welcome to the Knowledge Base Platform documentation!
 
 ## Quick Links
+- 🔧 **[Troubleshooting Guide](Troubleshooting)** - Diagnose and fix issues
 
 - 🔗 **[API Documentation](API-Documentation)** - Complete API reference with examples
 - ⚡ **[Endpoints Quick Reference](Quick-Reference)** - Quick lookup table

@@ -8,6 +8,9 @@
 * [⚡ Quick Reference](Quick-Reference)
 * [🗺️ API Map & Flow](API-Map)
 
+### Operations
+* [🔧 Troubleshooting Guide](Troubleshooting)
+
 ### Links
 * [📦 Main Repository](https://github.com/loglux/RAG-Knowledge-Base-Platform)
 * [🐛 Report Issue](https://github.com/loglux/RAG-Knowledge-Base-Platform/issues)
