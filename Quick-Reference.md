@@ -1,0 +1,276 @@
+# API Endpoints - Quick Reference
+
+**Base URL:** `http://localhost:8004/api/v1`
+
+## Quick Navigation
+
+- [Health & Status](#health--status)
+- [Knowledge Bases](#knowledge-bases)
+- [Documents](#documents)
+- [Chat & Conversations](#chat--conversations)
+- [Embeddings](#embeddings)
+- [LLM Models](#llm-models)
+- [Ollama](#ollama)
+- [Settings](#settings)
+
+---
+
+## Health & Status
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Check API health |
+| GET | `/ready` | Check dependencies readiness |
+| GET | `/info` | Get API info and configuration |
+
+---
+
+## Knowledge Bases
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/knowledge-bases/` | Create knowledge base | - |
+| GET | `/knowledge-bases/` | List knowledge bases | - |
+| GET | `/knowledge-bases/{kb_id}` | Get KB details | - |
+| PUT | `/knowledge-bases/{kb_id}` | Update KB | - |
+| DELETE | `/knowledge-bases/{kb_id}` | Delete KB (soft) | - |
+| POST | `/knowledge-bases/{kb_id}/reprocess` | Reprocess all documents | - |
+| POST | `/knowledge-bases/{kb_id}/cleanup-orphaned-chunks` | Clean orphaned chunks | - |
+
+**Key Parameters:**
+- `name`: KB name (required)
+- `embedding_model`: Model name (optional, default from settings)
+- `chunking_strategy`: `fixed_size`, `semantic`, `paragraph` (optional)
+- `chunk_size`: Chunk size in chars (optional, default 1000)
+- `chunk_overlap`: Overlap size (optional, default 200)
+
+---
+
+## Documents
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/documents/` | Upload document | - |
+| GET | `/documents/` | List documents | - |
+| GET | `/documents/{doc_id}` | Get document with content | - |
+| GET | `/documents/{doc_id}/status` | Get processing status | - |
+| DELETE | `/documents/{doc_id}` | Delete document | - |
+| POST | `/documents/{doc_id}/reprocess` | Reprocess document | - |
+| POST | `/documents/{doc_id}/analyze` | Analyze structure | - |
+| POST | `/documents/{doc_id}/structure/apply` | Apply structure | - |
+| GET | `/documents/{doc_id}/structure` | Get structure | - |
+
+**Upload Format:** `multipart/form-data`
+- `file`: File to upload
+- `knowledge_base_id`: Target KB UUID
+- `filename`: Custom filename (optional)
+
+**Status Polling:**
+- Poll `/documents/{doc_id}/status` every 1-2 seconds
+- Check `status` field for `completed` or `failed`
+- Use `progress_percentage` (0-100) and `processing_stage` for UI
+
+**Processing Stages:**
+1. `"Loading document..."` - 5%
+2. `"Preparing to chunk..."` - 15%
+3. `"Chunking completed (N chunks)"` - 30%
+4. `"Generating embeddings (X/N)"` - 35-75%
+5. `"Embeddings created (N)"` - 75%
+6. `"Indexing in Qdrant..."` - 80%
+7. `"Qdrant indexing completed"` - 85%
+8. `"Indexing BM25..."` - 90%
+9. `"BM25 indexing completed"` - 95%
+10. `"Completed"` - 100%
+
+---
+
+## Chat & Conversations
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/chat/` | Query knowledge base | - |
+| GET | `/chat/knowledge-bases/{kb_id}/stats` | Get chat stats | - |
+| GET | `/chat/conversations` | List conversations | - |
+| GET | `/chat/conversations/{id}` | Get conversation | - |
+| PATCH | `/chat/conversations/{id}/settings` | Update settings | - |
+| GET | `/chat/conversations/{id}/messages` | Get messages | - |
+| DELETE | `/chat/conversations/{id}` | Delete conversation | - |
+
+**Key Parameters (POST /chat/):**
+- `question`: User question (required)
+- `knowledge_base_id`: Target KB (required)
+- `conversation_id`: Continue conversation (optional)
+- `top_k`: Chunks to retrieve (optional, default 5)
+- `retrieval_mode`: `dense` or `hybrid` (optional, default `dense`)
+- `temperature`: LLM temperature (optional, default 0.7)
+- `llm_model`: Model name (optional, default from settings)
+- `use_structure`: Use document structure (optional, default false)
+- `use_mmr`: Use MMR for diversity (optional, default false)
+
+**Hybrid Search Parameters:**
+- `lexical_top_k`: BM25 top-k (default 10)
+- `hybrid_dense_weight`: Dense weight (default 0.7)
+- `hybrid_lexical_weight`: Lexical weight (default 0.3)
+
+---
+
+## Embeddings
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/embeddings/models` | List all models |
+| GET | `/embeddings/models/{name}` | Get model details |
+| GET | `/embeddings/providers` | List providers |
+| GET | `/embeddings/providers/{provider}/models` | Get provider models |
+
+**Available Providers:**
+- `openai`: OpenAI embeddings
+- `voyage`: Voyage AI embeddings
+- `ollama`: Local Ollama embeddings
+
+**Popular Models:**
+- `text-embedding-3-small` (OpenAI, 1536 dim, $0.02/1M tokens)
+- `text-embedding-3-large` (OpenAI, 3072 dim, $0.13/1M tokens)
+- `voyage-4` (Voyage, 1024 dim, $0.06/1M tokens)
+- `nomic-embed-text` (Ollama, 768 dim, free)
+
+---
+
+## LLM Models
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/llm/models` | List all LLM models |
+| GET | `/llm/providers` | List LLM providers |
+
+**Available Providers:**
+- `openai`: GPT models
+- `ollama`: Local LLM models
+
+**Popular Models:**
+- `gpt-4o` (OpenAI, latest GPT-4 Optimized)
+- `gpt-4o-mini` (OpenAI, fast and cheap)
+- `gpt-4-turbo` (OpenAI, GPT-4 Turbo)
+- `llama3.1:8b` (Ollama, local)
+
+---
+
+## Ollama
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/ollama/status` | Check Ollama status |
+| GET | `/ollama/models` | List all Ollama models |
+| GET | `/ollama/models/embeddings` | List embedding models |
+| GET | `/ollama/models/llm` | List LLM models |
+
+---
+
+## Settings
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings/` | Get app settings |
+| PUT | `/settings/` | Update settings |
+| POST | `/settings/reset` | Reset to defaults |
+| GET | `/settings/metadata` | Get metadata (options) |
+
+**Key Settings:**
+- `llm_model`: Default LLM model
+- `llm_provider`: Default LLM provider
+- `temperature`: Default temperature (0-2)
+- `top_k`: Default retrieval count
+- `retrieval_mode`: Default retrieval mode
+- `use_structure`: Use document structure
+- `kb_chunk_size`: Default chunk size for new KBs
+- `kb_chunk_overlap`: Default overlap for new KBs
+
+---
+
+## Common Patterns
+
+### Create KB → Upload Doc → Query
+
+```bash
+# 1. Create KB
+KB_ID=$(curl -X POST /api/v1/knowledge-bases/ -d '{"name":"MyKB"}' | jq -r .id)
+
+# 2. Upload document
+DOC_ID=$(curl -X POST /api/v1/documents/ -F file=@doc.pdf -F knowledge_base_id=$KB_ID | jq -r .id)
+
+# 3. Wait for completion
+while [ "$(curl -s /api/v1/documents/$DOC_ID/status | jq -r .status)" != "completed" ]; do sleep 2; done
+
+# 4. Query
+curl -X POST /api/v1/chat/ -d '{"question":"What is this about?","knowledge_base_id":"'$KB_ID'"}'
+```
+
+### Poll Document Progress
+
+```bash
+DOC_ID="..."
+while true; do
+  STATUS=$(curl -s /api/v1/documents/$DOC_ID/status)
+  echo "$STATUS" | jq '{status, progress: .progress_percentage, stage: .processing_stage}'
+
+  if [ "$(echo $STATUS | jq -r .status)" = "completed" ]; then
+    break
+  fi
+  sleep 1
+done
+```
+
+### Hybrid Search Query
+
+```bash
+curl -X POST /api/v1/chat/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "question": "How to configure?",
+    "knowledge_base_id": "uuid",
+    "retrieval_mode": "hybrid",
+    "hybrid_dense_weight": 0.7,
+    "hybrid_lexical_weight": 0.3,
+    "lexical_top_k": 10,
+    "top_k": 5
+  }'
+```
+
+---
+
+## HTTP Status Codes
+
+| Code | Meaning | When |
+|------|---------|------|
+| 200 | OK | Success |
+| 201 | Created | Resource created |
+| 204 | No Content | Successful deletion |
+| 400 | Bad Request | Invalid parameters |
+| 404 | Not Found | Resource not found |
+| 422 | Unprocessable | Validation error |
+| 500 | Server Error | Internal error |
+| 503 | Unavailable | Service down |
+
+---
+
+## Error Response Format
+
+```json
+{
+  "detail": "Error message",
+  "path": "/api/v1/endpoint",
+  "suggestion": "Try this instead"
+}
+```
+
+---
+
+## Interactive Documentation
+
+- **Swagger UI:** http://localhost:8004/docs
+- **ReDoc:** http://localhost:8004/redoc
+- **OpenAPI JSON:** http://localhost:8004/openapi.json
+
+---
+
+**Last Updated:** 2026-02-01
