@@ -106,6 +106,7 @@
 - `llm_model`: Model name (optional, default from settings)
 - `use_structure`: Use document structure (optional, default false)
 - `use_mmr`: Use MMR for diversity (optional, default false)
+- `use_self_check`: Two-stage answer validation (optional, default true)
 
 **Hybrid Search Parameters:**
 - `lexical_top_k`: BM25 top-k (default 10)

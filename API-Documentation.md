@@ -713,6 +713,7 @@ Query a knowledge base with RAG.
 - `use_structure`: Use document structure (default: false)
 - `use_mmr`: Use Maximal Marginal Relevance (default: false)
 - `mmr_diversity`: MMR diversity factor 0-1 (default: 0.5)
+- `use_self_check`: Enable two-stage answer validation (default: true)
 
 **Response:** `200 OK`
 ```json
