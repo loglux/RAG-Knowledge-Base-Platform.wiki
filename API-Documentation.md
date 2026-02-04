@@ -175,7 +175,7 @@ Get API information and configuration.
     "max_chunk_size": 2000,
     "chunk_overlap": 200
   },
-  "supported_formats": ["pdf", "docx", "txt", "md", "html"]
+  "supported_formats": ["txt", "md", "fb2", "docx"]
 }
 ```
 
@@ -407,7 +407,7 @@ curl -X POST http://localhost:8004/api/v1/documents/ \
   "id": "uuid",
   "filename": "document.pdf",
   "file_size": 1024000,
-  "file_type": "pdf",
+  "file_type": "docx",
   "status": "pending",
   "embeddings_status": "pending",
   "bm25_status": "pending",
@@ -424,11 +424,10 @@ curl -X POST http://localhost:8004/api/v1/documents/ \
 **File Size Limit:** 50 MB (configurable)
 
 **Supported Formats:**
-- PDF (`.pdf`)
-- Word Documents (`.docx`)
 - Text (`.txt`)
 - Markdown (`.md`)
-- HTML (`.html`)
+- FB2 (`.fb2`)
+- Word Documents (`.docx`)
 
 ---
 
