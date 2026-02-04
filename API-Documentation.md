@@ -685,7 +685,9 @@ Query a knowledge base with RAG.
   "llm_provider": "openai",
   "use_structure": true,
   "use_mmr": false,
-  "mmr_diversity": 0.5
+  "mmr_diversity": 0.5,
+  "context_expansion": ["window"],
+  "context_window": 1
 }
 ```
 
@@ -713,6 +715,8 @@ Query a knowledge base with RAG.
 - `use_structure`: Use document structure (default: false)
 - `use_mmr`: Use Maximal Marginal Relevance (default: false)
 - `mmr_diversity`: MMR diversity factor 0-1 (default: 0.5)
+- `context_expansion`: Context expansion modes (e.g., `["window"]`)
+- `context_window`: Window size (chunks on each side) for windowed retrieval (default: 0)
 - `use_self_check`: Enable two-stage answer validation (default: true)
 
 **Response:** `200 OK`
@@ -824,7 +828,9 @@ Update conversation settings.
 {
   "top_k": 10,
   "temperature": 0.5,
-  "use_structure": true
+  "use_structure": true,
+  "context_expansion": ["window"],
+  "context_window": 1
 }
 ```
 

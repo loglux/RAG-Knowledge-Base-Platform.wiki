@@ -107,6 +107,8 @@
 - `use_structure`: Use document structure (optional, default false)
 - `use_mmr`: Use MMR for diversity (optional, default false)
 - `use_self_check`: Two-stage answer validation (optional, default true)
+- `context_expansion`: Context expansion modes (optional, e.g., `["window"]`)
+- `context_window`: Window size (chunks on each side) for windowed retrieval (optional, default 0)
 
 **Hybrid Search Parameters:**
 - `lexical_top_k`: BM25 top-k (default 10)
