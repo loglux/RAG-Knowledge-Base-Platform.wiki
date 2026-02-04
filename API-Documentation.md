@@ -75,14 +75,14 @@ List endpoints support pagination:
   "items": [...],
   "total": 100,
   "page": 1,
-  "page_size": 20,
+  "page_size": 10,
   "pages": 5
 }
 ```
 
 **Query Parameters:**
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 20, max: 100)
+- `page_size`: Items per page (default: 10, max: 100)
 
 ---
 
@@ -250,7 +250,7 @@ List all knowledge bases with pagination.
 
 **Query Parameters:**
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 20)
+- `page_size`: Items per page (default: 10, max: 100)
 
 **Response:** `200 OK`
 ```json
@@ -269,7 +269,7 @@ List all knowledge bases with pagination.
   ],
   "total": 1,
   "page": 1,
-  "page_size": 20,
+  "page_size": 10,
   "pages": 1
 }
 ```
@@ -440,7 +440,7 @@ List documents with filtering and pagination.
 - `knowledge_base_id`: Filter by knowledge base (required)
 - `status`: Filter by status (`pending`, `processing`, `completed`, `failed`)
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 20)
+- `page_size`: Items per page (default: 10, max: 100)
 
 **Response:** `200 OK`
 ```json
@@ -463,7 +463,7 @@ List documents with filtering and pagination.
   ],
   "total": 15,
   "page": 1,
-  "page_size": 20,
+  "page_size": 10,
   "pages": 1
 }
 ```
@@ -770,7 +770,7 @@ List all conversations.
 **Query Parameters:**
 - `knowledge_base_id`: Filter by KB (optional)
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 20)
+- `page_size`: Items per page (default: 10, max: 100)
 
 **Response:** `200 OK`
 ```json

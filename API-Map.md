@@ -239,8 +239,10 @@
 
 **Request:**
 ```
-GET /api/v1/documents/?page=2&page_size=20&knowledge_base_id=uuid
+GET /api/v1/documents/?page=2&page_size=10&knowledge_base_id=uuid
 ```
+
+`page_size` default is 10, max is 100.
 
 **Response:**
 ```json
@@ -248,7 +250,7 @@ GET /api/v1/documents/?page=2&page_size=20&knowledge_base_id=uuid
   "items": [...],
   "total": 150,
   "page": 2,
-  "page_size": 20,
+  "page_size": 10,
   "pages": 8
 }
 ```

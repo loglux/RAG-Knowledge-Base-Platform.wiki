@@ -193,10 +193,12 @@ curl -X POST http://localhost:8004/api/v1/settings/reset
   "items": [...],
   "total": 100,
   "page": 1,
-  "page_size": 20,
+  "page_size": 10,
   "pages": 5
 }
 ```
+
+Pagination uses `page` and `page_size` (default 10, max 100).
 
 ### Error Response
 
