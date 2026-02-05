@@ -72,7 +72,7 @@ Optional setting:
 
 ### ENDPOINTS_QUICK_REFERENCE.md
 
-**Use this for:** Quick lookup during development
+**Use this for:** Quick lookup during day-to-day use
 
 **Contains:**
 - Endpoint list by category
@@ -81,7 +81,7 @@ Optional setting:
 - HTTP status codes
 - Code snippets
 
-**Best for:** Daily development, quick reference, bash scripts
+**Best for:** Daily usage, quick reference, bash scripts
 
 ---
 

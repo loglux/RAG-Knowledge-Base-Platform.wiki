@@ -452,7 +452,7 @@ docker exec kb-platform-api alembic upgrade head
 
 **Error: "Can't locate revision"**
 ```bash
-# Reset migrations (DANGER: only in development)
+# Reset migrations (DANGER: only for non-production)
 docker exec kb-platform-api alembic downgrade base
 docker exec kb-platform-api alembic upgrade head
 ```

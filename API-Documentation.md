@@ -162,7 +162,7 @@ Get API information and configuration.
 ```json
 {
   "version": "1.0.0",
-  "environment": "development",
+  "environment": "production",
   "features": {
     "async_processing": true,
     "cache": false,
