@@ -661,8 +661,8 @@ curl http://localhost:8004/api/v1/ready | jq .
 
 **Diagnosis:**
 ```bash
-# Check frontend dev server
-curl http://localhost:5174
+# Check frontend container (nginx health)
+curl http://localhost:5174/health
 
 # Check API from frontend perspective
 curl http://localhost:8004/api/v1/health
@@ -670,19 +670,20 @@ curl http://localhost:8004/api/v1/health
 
 **Solutions:**
 
-1. **Dev server not running:**
+1. **Frontend container not running:**
    ```bash
-   cd frontend
-   npm run dev
+   docker compose ps
+   docker compose up -d --build frontend
+   docker compose logs -f frontend
    ```
 
 2. **Wrong port:**
-   - Check vite.config.ts for port
-   - Default: 5174
+   - Check `docker-compose.yml` port mappings
+   - Default UI port: 5174
 
 3. **CORS errors:**
    - Check browser console
-   - Verify CORS_ORIGINS in .env includes frontend URL
+   - Verify `CORS_ORIGINS` in `.env` includes the UI origin (e.g., `http://localhost:5174`)
 
 ---
 
