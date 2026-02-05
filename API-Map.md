@@ -40,6 +40,18 @@
 │   ├── /conversations/{id}/settings     PATCH  ✓  Update settings
 │   └── /conversations/{id}/messages     GET    ✓  Get messages
 │
+├── /prompts
+│   ├── /                                GET    ✓  List chat prompt versions
+│   ├── /                                POST   ✓  Create chat prompt version
+│   ├── /active                          GET    ✓  Get active chat prompt
+│   ├── /{id}                            GET    ✓  Get chat prompt version
+│   ├── /{id}/activate                   POST   ✓  Activate chat prompt
+│   ├── /self-check                      GET    ✓  List self-check prompts
+│   ├── /self-check                      POST   ✓  Create self-check prompt
+│   ├── /self-check/active               GET    ✓  Get active self-check prompt
+│   ├── /self-check/{id}                 GET    ✓  Get self-check prompt version
+│   └── /self-check/{id}/activate        POST   ✓  Activate self-check prompt
+│
 ├── /embeddings
 │   ├── /models                          GET    ✓  List all models
 │   ├── /models/{name}                   GET    ✓  Get model details

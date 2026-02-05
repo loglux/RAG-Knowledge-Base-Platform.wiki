@@ -1,7 +1,7 @@
 # Knowledge Base Platform - API Documentation
 
 **Version:** v1
-**Last Updated:** 2026-02-01
+**Last Updated:** 2026-02-05
 **Base URL:** `http://localhost:8004/api/v1`
 
 ## Table of Contents
@@ -15,6 +15,7 @@
    - [Knowledge Bases](#knowledge-bases)
    - [Documents](#documents)
    - [Chat & Conversations](#chat--conversations)
+   - [Prompts & Self-Check](#prompts--self-check)
    - [Embeddings](#embeddings)
    - [LLM Models](#llm-models)
    - [Ollama Integration](#ollama-integration)
@@ -875,6 +876,60 @@ Delete a conversation.
 - `conversation_id`: Conversation UUID
 
 **Response:** `204 No Content`
+
+---
+
+### Prompts & Self-Check
+
+Manage editable system prompts for chat and self-check validation.
+
+#### `GET /prompts/`
+List chat prompt versions (most recent first).
+
+#### `GET /prompts/active`
+Get the active chat prompt version.
+
+#### `GET /prompts/{prompt_id}`
+Get a specific chat prompt version.
+
+#### `POST /prompts/`
+Create a new chat prompt version.
+
+**Request Body:**
+```json
+{
+  "name": "My Chat Prompt",
+  "system_content": "You are a helpful assistant...",
+  "activate": true
+}
+```
+
+#### `POST /prompts/{prompt_id}/activate`
+Activate a chat prompt version.
+
+#### `GET /prompts/self-check`
+List self-check prompt versions.
+
+#### `GET /prompts/self-check/active`
+Get the active self-check prompt version.
+
+#### `GET /prompts/self-check/{prompt_id}`
+Get a specific self-check prompt version.
+
+#### `POST /prompts/self-check`
+Create a new self-check prompt version.
+
+**Request Body:**
+```json
+{
+  "name": "Self-Check Prompt",
+  "system_content": "You are a critical reviewer...",
+  "activate": true
+}
+```
+
+#### `POST /prompts/self-check/{prompt_id}/activate`
+Activate a self-check prompt version.
 
 ---
 

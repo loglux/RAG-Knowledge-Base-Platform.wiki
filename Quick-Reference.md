@@ -8,6 +8,7 @@
 - [Knowledge Bases](#knowledge-bases)
 - [Documents](#documents)
 - [Chat & Conversations](#chat--conversations)
+- [Prompts & Self-Check](#prompts--self-check)
 - [Embeddings](#embeddings)
 - [LLM Models](#llm-models)
 - [Ollama](#ollama)
@@ -120,6 +121,28 @@
 
 ---
 
+## Prompts & Self-Check
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/prompts/` | List chat prompt versions | - |
+| GET | `/prompts/active` | Get active chat prompt | - |
+| GET | `/prompts/{id}` | Get chat prompt version | - |
+| POST | `/prompts/` | Create chat prompt version | - |
+| POST | `/prompts/{id}/activate` | Activate chat prompt version | - |
+| GET | `/prompts/self-check` | List self-check prompt versions | - |
+| GET | `/prompts/self-check/active` | Get active self-check prompt | - |
+| GET | `/prompts/self-check/{id}` | Get self-check prompt version | - |
+| POST | `/prompts/self-check` | Create self-check prompt version | - |
+| POST | `/prompts/self-check/{id}/activate` | Activate self-check prompt | - |
+
+**Create Prompt Payload:**
+- `name`: Optional prompt name
+- `system_content`: Required prompt text
+- `activate`: Optional boolean to set as active
+
+---
+
 ## Embeddings
 
 | Method | Endpoint | Description |
@@ -191,6 +214,9 @@
 - `kb_chunk_size`: Default chunk size for new KBs
 - `kb_chunk_overlap`: Default overlap for new KBs
 - `use_llm_chat_titles`: Enable LLM chat titles globally
+- `active_prompt_version_id`: Active chat prompt version
+- `active_self_check_prompt_version_id`: Active self-check prompt version
+- `show_prompt_versions`: Show prompt version badge in chat responses
 
 ---
 

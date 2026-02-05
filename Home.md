@@ -32,6 +32,26 @@ Notes:
 - `docker-compose` (v1) is legacy; prefer `docker compose`.
 - Ensure `./secrets/db_password` exists and matches the current DB password.
 
+## Chat UI Notes
+
+- Each knowledge base can have multiple conversations.
+- Conversations can be renamed or deleted from the chat list.
+- Conversation settings are saved per chat and can be revisited later.
+
+## Prompts & Self-Check (UI)
+
+Prompt editing is available in **Settings → Prompts**:
+- Create and save system prompt drafts (KB chat prompt).
+- Activate a prompt version to make it the default for chat.
+- View previous versions and load them into the editor.
+
+Self-check prompts are managed in the same tab:
+- Create/activate self-check prompt versions.
+- Toggle self-check per chat in the chat settings.
+
+Optional setting:
+- **Show prompt versions in chat** (adds a small badge to assistant messages for traceability).
+
 ## Documentation Files
 
 ### API_DOCUMENTATION.md
@@ -185,6 +205,25 @@ curl -X PUT http://localhost:8004/api/v1/settings/ \
 
 # Reset to defaults
 curl -X POST http://localhost:8004/api/v1/settings/reset
+```
+
+### Manage Prompts
+
+```bash
+# List chat prompt versions
+curl http://localhost:8004/api/v1/prompts/
+
+# Create a new chat prompt (draft or activated)
+curl -X POST http://localhost:8004/api/v1/prompts/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "My Chat Prompt",
+    "system_content": "You are a helpful assistant...",
+    "activate": true
+  }'
+
+# List self-check prompt versions
+curl http://localhost:8004/api/v1/prompts/self-check
 ```
 
 ---
