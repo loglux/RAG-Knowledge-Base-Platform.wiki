@@ -35,6 +35,7 @@
 | PUT | `/knowledge-bases/{kb_id}` | Update KB | - |
 | DELETE | `/knowledge-bases/{kb_id}` | Delete KB (soft) | - |
 | POST | `/knowledge-bases/{kb_id}/reprocess` | Reprocess all documents | - |
+| POST | `/knowledge-bases/{kb_id}/regenerate_chat_titles` | Regenerate chat titles | - |
 | POST | `/knowledge-bases/{kb_id}/cleanup-orphaned-chunks` | Clean orphaned chunks | - |
 
 **Key Parameters:**
@@ -43,6 +44,7 @@
 - `chunking_strategy`: `fixed_size`, `semantic`, `paragraph` (optional)
 - `chunk_size`: Chunk size in chars (optional, default 1000)
 - `chunk_overlap`: Overlap size (optional, default 200)
+- `use_llm_chat_titles`: Override LLM titles per KB (optional, null = global default)
 
 ---
 
@@ -92,6 +94,7 @@
 | GET | `/chat/knowledge-bases/{kb_id}/stats` | Get chat stats | - |
 | GET | `/chat/conversations` | List conversations | - |
 | GET | `/chat/conversations/{id}` | Get conversation | - |
+| PATCH | `/chat/conversations/{id}` | Update conversation title | - |
 | PATCH | `/chat/conversations/{id}/settings` | Update settings | - |
 | GET | `/chat/conversations/{id}/messages` | Get messages | - |
 | DELETE | `/chat/conversations/{id}` | Delete conversation | - |
@@ -187,6 +190,7 @@
 - `use_structure`: Use document structure
 - `kb_chunk_size`: Default chunk size for new KBs
 - `kb_chunk_overlap`: Default overlap for new KBs
+- `use_llm_chat_titles`: Enable LLM chat titles globally
 
 ---
 
@@ -276,4 +280,4 @@ curl -X POST /api/v1/chat/ \
 
 ---
 
-**Last Updated:** 2026-02-01
+**Last Updated:** 2026-02-05

@@ -16,6 +16,7 @@
 │   ├── /{kb_id}                         PUT    ✓  Update KB
 │   ├── /{kb_id}                         DELETE ✓  Delete KB (soft)
 │   ├── /{kb_id}/reprocess               POST   ✓  Reprocess all docs
+│   ├── /{kb_id}/regenerate_chat_titles  POST   🤖 Regenerate chat titles
 │   └── /{kb_id}/cleanup-orphaned-chunks POST   ✓  Clean orphans
 │
 ├── /documents
@@ -34,6 +35,7 @@
 │   ├── /knowledge-bases/{kb_id}/stats   GET    ✓  Get chat stats
 │   ├── /conversations                   GET    ✓  List conversations
 │   ├── /conversations/{id}              GET    ✓  Get conversation
+│   ├── /conversations/{id}              PATCH  ✓  Update conversation (title)
 │   ├── /conversations/{id}              DELETE ✓  Delete conversation
 │   ├── /conversations/{id}/settings     PATCH  ✓  Update settings
 │   └── /conversations/{id}/messages     GET    ✓  Get messages
@@ -407,4 +409,4 @@ Upload multiple documents without waiting for each to complete.
 
 ---
 
-**Last Updated:** 2026-02-01
+**Last Updated:** 2026-02-05

@@ -17,6 +17,21 @@ When the API is running, you can access:
 - **ReDoc:** http://localhost:8004/redoc
 - **OpenAPI JSON:** http://localhost:8004/openapi.json
 
+## Update After `git pull` (Local Docker)
+
+Recommended quick update:
+```bash
+git pull
+docker compose down
+docker compose up -d --build
+```
+
+Notes:
+- Avoid deleting volumes unless you want to reset data.
+- If builds are slow, skip cache pruning; use `docker builder prune -f` only when needed.
+- `docker-compose` (v1) is legacy; prefer `docker compose`.
+- Ensure `./secrets/db_password` exists and matches the current DB password.
+
 ## Documentation Files
 
 ### API_DOCUMENTATION.md
@@ -253,7 +268,7 @@ When reporting API issues, include:
 
 - **API Version:** v1
 - **Documentation Version:** 1.0
-- **Last Updated:** 2026-02-01
+- **Last Updated:** 2026-02-05
 
 ---
 
