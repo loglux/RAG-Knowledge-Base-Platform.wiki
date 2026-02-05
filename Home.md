@@ -38,6 +38,15 @@ Notes:
 - Conversations can be renamed or deleted from the chat list.
 - Conversation settings are saved per chat and can be revisited later.
 
+### Windowed Retrieval (Context Expansion)
+
+When enabled, the system expands each retrieved chunk by including neighboring chunks
+from the same document. This helps recover context that was split during chunking.
+
+- **Setting:** `Context Expansion` → enable `Windowed Retrieval`
+- **Window size:** `context_window` = number of chunks on each side (0–5)
+- **API fields:** `context_expansion: ["window"]`, `context_window: N`
+
 ## Prompts & Self-Check (UI)
 
 Prompt editing is available in **Settings → Prompts**:
