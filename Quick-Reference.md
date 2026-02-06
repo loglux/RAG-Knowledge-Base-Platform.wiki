@@ -93,24 +93,6 @@
 
 ## Chat & Conversations
 
-## Retrieve-only
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/retrieve/` | Retrieve chunks without LLM generation | - |
-
-**Key Parameters (POST /retrieve/):**
-- `query`: Search query (required)
-- `knowledge_base_id`: Target KB (required)
-- `top_k`: Chunks to retrieve (optional)
-- `retrieval_mode`: `dense` or `hybrid` (optional)
-- `score_threshold`: Minimum score filter (optional)
-- `use_structure`: Structure-aware retrieval (optional)
-- `use_mmr`: Diversity-aware retrieval (optional)
-- `context_expansion`: e.g. `['window']` (optional)
-- `context_window`: Window size (0–5)
-
-
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
 | POST | `/chat/` | Query knowledge base | - |
@@ -140,6 +122,26 @@
 - `lexical_top_k`: BM25 top-k (default 10)
 - `hybrid_dense_weight`: Dense weight (default 0.7)
 - `hybrid_lexical_weight`: Lexical weight (default 0.3)
+
+---
+
+## Retrieve-only
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/retrieve/` | Retrieve chunks without LLM generation | - |
+
+**Key Parameters (POST /retrieve/):**
+- `query`: Search query (required)
+- `knowledge_base_id`: Target KB (required)
+- `top_k`: Chunks to retrieve (optional)
+- `retrieval_mode`: `dense` or `hybrid` (optional)
+- `score_threshold`: Minimum score filter (optional)
+- `use_structure`: Structure-aware retrieval (optional)
+- `use_mmr`: Diversity-aware retrieval (optional)
+- `context_expansion`: e.g. `['window']` (optional)
+- `context_window`: Window size (0–5)
+- `debug`: Include debug block in response (optional)
 
 ---
 
@@ -289,7 +291,8 @@ done
 curl -X POST /api/v1/retrieve/   -H "Content-Type: application/json"   -d '{
     "query": "What is this about?",
     "knowledge_base_id": "uuid",
-    "top_k": 5
+    "top_k": 5,
+    "debug": true
   }'
 ```
 
@@ -304,7 +307,8 @@ curl -X POST /api/v1/chat/ \
     "hybrid_dense_weight": 0.7,
     "hybrid_lexical_weight": 0.3,
     "lexical_top_k": 10,
-    "top_k": 5
+    "top_k": 5,
+    "debug": true
   }'
 ```
 

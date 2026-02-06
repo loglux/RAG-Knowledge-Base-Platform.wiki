@@ -953,6 +953,9 @@ Delete a conversation.
 Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
 
 **Request Body:**
+
+(Optional) Set `debug: true` to include extra metadata in the response.
+
 ```json
 {
   "query": "What is this about?",
@@ -960,7 +963,8 @@ Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
   "top_k": 5,
   "retrieval_mode": "dense",
   "score_threshold": 0.2,
-  "use_mmr": false
+  "use_mmr": false,
+  "debug": true
 }
 ```
 
@@ -992,6 +996,12 @@ Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
     "use_structure": false,
     "use_mmr": false,
     "mmr_diversity": 0.5
+  },
+  "debug": {
+    "mode_requested": "dense",
+    "mode_used": "dense",
+    "filters": null,
+    "elapsed_ms": 42
   }
 }
 ```
