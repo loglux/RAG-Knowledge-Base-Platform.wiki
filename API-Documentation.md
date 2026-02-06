@@ -1,7 +1,7 @@
 # Knowledge Base Platform - API Documentation
 
 **Version:** v1
-**Last Updated:** 2026-02-05
+**Last Updated:** 2026-02-06
 **Base URL:** `http://localhost:8004/api/v1`
 
 ## Table of Contents
@@ -15,6 +15,7 @@
    - [Knowledge Bases](#knowledge-bases)
    - [Documents](#documents)
    - [Chat & Conversations](#chat--conversations)
+   - [Retrieve-only](#retrieve-only)
    - [Prompts & Self-Check](#prompts--self-check)
    - [Embeddings](#embeddings)
    - [LLM Models](#llm-models)
@@ -113,6 +114,12 @@ List endpoints support pagination:
 | 503 | Service Unavailable | Dependency unavailable |
 
 ---
+
+
+### MCP Integration Notes
+
+- Use `POST /api/v1/retrieve/` for MCP search tools (no chat side-effects).
+- Avoid `POST /api/v1/chat/` from MCP unless you want persistent conversations.
 
 ## API Endpoints
 
@@ -378,6 +385,65 @@ Clean up orphaned vector chunks from deleted documents.
   "chunks_removed": 150
 }
 ```
+
+---
+
+
+#### `GET /knowledge-bases/{kb_id}/retrieval-settings`
+
+Get stored and effective retrieval settings for a knowledge base.
+
+**Response:** `200 OK`
+```json
+{
+  "stored": {
+    "top_k": 8,
+    "retrieval_mode": "hybrid"
+  },
+  "effective": {
+    "top_k": 8,
+    "retrieval_mode": "hybrid",
+    "lexical_top_k": 20,
+    "hybrid_dense_weight": 0.6,
+    "hybrid_lexical_weight": 0.4,
+    "score_threshold": 0.0,
+    "use_structure": false,
+    "use_mmr": false,
+    "mmr_diversity": 0.5,
+    "bm25_match_mode": "balanced"
+  }
+}
+```
+
+---
+
+#### `PUT /knowledge-bases/{kb_id}/retrieval-settings`
+
+Update retrieval settings for a knowledge base (stored as JSON overrides).
+
+**Request Body (partial allowed):**
+```json
+{
+  "top_k": 8,
+  "retrieval_mode": "hybrid",
+  "lexical_top_k": 30,
+  "hybrid_dense_weight": 0.6,
+  "hybrid_lexical_weight": 0.4,
+  "bm25_match_mode": "balanced",
+  "use_mmr": true,
+  "mmr_diversity": 0.6
+}
+```
+
+**Response:** `200 OK` (same envelope as GET)
+
+---
+
+#### `DELETE /knowledge-bases/{kb_id}/retrieval-settings`
+
+Clear stored retrieval settings (revert to global defaults).
+
+**Response:** `200 OK` (effective settings only)
 
 ---
 
@@ -876,6 +942,59 @@ Delete a conversation.
 - `conversation_id`: Conversation UUID
 
 **Response:** `204 No Content`
+
+---
+
+
+### Retrieve-only
+
+#### `POST /retrieve/`
+
+Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
+
+**Request Body:**
+```json
+{
+  "query": "What is this about?",
+  "knowledge_base_id": "uuid",
+  "top_k": 5,
+  "retrieval_mode": "dense",
+  "score_threshold": 0.2,
+  "use_mmr": false
+}
+```
+
+**Response:** `200 OK`
+```json
+{
+  "query": "What is this about?",
+  "knowledge_base_id": "uuid",
+  "total_found": 5,
+  "chunks": [
+    {
+      "text": "...",
+      "score": 0.87,
+      "document_id": "doc-uuid",
+      "filename": "doc.txt",
+      "chunk_index": 0,
+      "metadata": {}
+    }
+  ],
+  "context": "[Source 1: ...]
+...",
+  "settings": {
+    "top_k": 5,
+    "retrieval_mode": "dense",
+    "lexical_top_k": 20,
+    "hybrid_dense_weight": 0.6,
+    "hybrid_lexical_weight": 0.4,
+    "score_threshold": 0.0,
+    "use_structure": false,
+    "use_mmr": false,
+    "mmr_diversity": 0.5
+  }
+}
+```
 
 ---
 

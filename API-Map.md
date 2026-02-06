@@ -14,6 +14,9 @@
 │   ├── /                                GET    ✓  List KBs (paginated)
 │   ├── /{kb_id}                         GET    ✓  Get KB details
 │   ├── /{kb_id}                         PUT    ✓  Update KB
+│   ├── /{kb_id}/retrieval-settings      GET    ✓  Get KB retrieval settings
+│   ├── /{kb_id}/retrieval-settings      PUT    ✓  Update KB retrieval settings
+│   ├── /{kb_id}/retrieval-settings      DELETE ✓  Clear KB retrieval settings
 │   ├── /{kb_id}                         DELETE ✓  Delete KB (soft)
 │   ├── /{kb_id}/reprocess               POST   ✓  Reprocess all docs
 │   ├── /{kb_id}/regenerate_chat_titles  POST   🤖 Regenerate chat titles
@@ -39,6 +42,9 @@
 │   ├── /conversations/{id}              DELETE ✓  Delete conversation
 │   ├── /conversations/{id}/settings     PATCH  ✓  Update settings
 │   └── /conversations/{id}/messages     GET    ✓  Get messages
+│
+├── /retrieve
+│   └── /                                POST   ✓  Retrieve chunks (no LLM)
 │
 ├── /prompts
 │   ├── /                                GET    ✓  List chat prompt versions

@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-**Last Updated:** 2026-02-01
+**Last Updated:** 2026-02-06
 **Version:** 1.0
 
 ## Table of Contents
@@ -117,6 +117,26 @@ docker logs kb-platform-api 2>&1 | grep "ERROR.*{doc_id}"
    ```bash
    curl -X POST http://localhost:8004/api/v1/documents/{doc_id}/reprocess
    ```
+
+
+---
+
+### Issue 2: MCP creates new chats on every request
+
+**Symptoms:**
+- MCP or automation calls create many new conversations in the UI
+- Chat list grows quickly without user interaction
+
+**Cause:**
+- MCP is calling `POST /chat/`, which always creates/updates conversations and messages
+
+**Solution:**
+- Use retrieve-only endpoint:
+  - `POST /api/v1/retrieve/`
+- This returns chunks + context without creating conversations
+
+**Prevention:**
+- For tools/automation, avoid `/chat/` unless you want persistent chat history
 
 ---
 
@@ -435,6 +455,20 @@ time curl -X POST http://localhost:8004/api/v1/chat/ \
 ---
 
 ## Database Issues
+
+### Issue: Multiple head revisions during migration
+
+**Symptoms:**
+- API контейнер перезапускается и миграции падают
+- В логах: `Multiple head revisions are present for given argument 'head'`
+
+**Cause:**
+- В репозитории несколько heads Alembic (несведенные ветки)
+
+**Solution:**
+- Добавить merge‑миграцию и пересобрать образ
+- Затем `alembic upgrade head`
+
 
 ### Migration Errors
 
@@ -900,5 +934,5 @@ docker logs kb-platform-api --tail 50
 
 ---
 
-**Last Updated:** 2026-02-01
+**Last Updated:** 2026-02-06
 **Need more help?** [Open an issue](https://github.com/loglux/RAG-Knowledge-Base-Platform/issues)

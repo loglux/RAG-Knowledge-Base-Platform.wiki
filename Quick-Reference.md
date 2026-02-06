@@ -8,6 +8,7 @@
 - [Knowledge Bases](#knowledge-bases)
 - [Documents](#documents)
 - [Chat & Conversations](#chat--conversations)
+- [Retrieve-only](#retrieve-only)
 - [Prompts & Self-Check](#prompts--self-check)
 - [Embeddings](#embeddings)
 - [LLM Models](#llm-models)
@@ -34,6 +35,9 @@
 | GET | `/knowledge-bases/` | List knowledge bases | - |
 | GET | `/knowledge-bases/{kb_id}` | Get KB details | - |
 | PUT | `/knowledge-bases/{kb_id}` | Update KB | - |
+| GET | `/knowledge-bases/{kb_id}/retrieval-settings` | Get KB retrieval settings | - |
+| PUT | `/knowledge-bases/{kb_id}/retrieval-settings` | Update KB retrieval settings | - |
+| DELETE | `/knowledge-bases/{kb_id}/retrieval-settings` | Clear KB retrieval settings | - |
 | DELETE | `/knowledge-bases/{kb_id}` | Delete KB (soft) | - |
 | POST | `/knowledge-bases/{kb_id}/reprocess` | Reprocess all documents | - |
 | POST | `/knowledge-bases/{kb_id}/regenerate_chat_titles` | Regenerate chat titles | - |
@@ -88,6 +92,24 @@
 ---
 
 ## Chat & Conversations
+
+## Retrieve-only
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/retrieve/` | Retrieve chunks without LLM generation | - |
+
+**Key Parameters (POST /retrieve/):**
+- `query`: Search query (required)
+- `knowledge_base_id`: Target KB (required)
+- `top_k`: Chunks to retrieve (optional)
+- `retrieval_mode`: `dense` or `hybrid` (optional)
+- `score_threshold`: Minimum score filter (optional)
+- `use_structure`: Structure-aware retrieval (optional)
+- `use_mmr`: Diversity-aware retrieval (optional)
+- `context_expansion`: e.g. `['window']` (optional)
+- `context_window`: Window size (0–5)
+
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
@@ -220,6 +242,12 @@
 
 ---
 
+
+### MCP Integration Notes
+
+- Use `POST /api/v1/retrieve/` for MCP search tools (no chat side-effects).
+- Avoid `POST /api/v1/chat/` from MCP unless you want persistent conversations.
+
 ## Common Patterns
 
 ### Create KB → Upload Doc → Query
@@ -254,6 +282,17 @@ done
 ```
 
 ### Hybrid Search Query
+
+### Retrieve-only Query
+
+```bash
+curl -X POST /api/v1/retrieve/   -H "Content-Type: application/json"   -d '{
+    "query": "What is this about?",
+    "knowledge_base_id": "uuid",
+    "top_k": 5
+  }'
+```
+
 
 ```bash
 curl -X POST /api/v1/chat/ \
@@ -306,4 +345,4 @@ curl -X POST /api/v1/chat/ \
 
 ---
 
-**Last Updated:** 2026-02-05
+**Last Updated:** 2026-02-06
