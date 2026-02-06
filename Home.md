@@ -15,7 +15,7 @@ When the API is running, you can access:
 
 - **Swagger UI:** http://localhost:8004/docs
 - **ReDoc:** http://localhost:8004/redoc
-- **OpenAPI JSON:** http://localhost:8004/openapi.json
+- **OpenAPI JSON:** http://localhost:8004/api/v1/openapi.json
 
 ## Update After `git pull` (Local Docker)
 

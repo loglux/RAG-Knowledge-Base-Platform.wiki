@@ -341,7 +341,7 @@ curl -X POST /api/v1/chat/ \
 
 - **Swagger UI:** http://localhost:8004/docs
 - **ReDoc:** http://localhost:8004/redoc
-- **OpenAPI JSON:** http://localhost:8004/openapi.json
+- **OpenAPI JSON:** http://localhost:8004/api/v1/openapi.json
 
 ---
 
