@@ -9,6 +9,7 @@
 - [Documents](#documents)
 - [Chat & Conversations](#chat--conversations)
 - [Retrieve-only](#retrieve-only)
+- [KB Transfer (Export/Import)](#kb-transfer-exportimport)
 - [Prompts & Self-Check](#prompts--self-check)
 - [Embeddings](#embeddings)
 - [LLM Models](#llm-models)
@@ -142,6 +143,19 @@
 - `context_expansion`: e.g. `['window']` (optional)
 - `context_window`: Window size (0–5)
 - `debug`: Include debug block in response (optional)
+
+---
+
+## KB Transfer (Export/Import)
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/kb/export` | Export KB(s) to a `.tar.gz` archive | - |
+| POST | `/kb/import` | Import KB archive (multipart) | - |
+
+**Notes:**
+- `mode=merge` can target a KB via `target_kb_id` (single-KB archive only).
+- If vectors are included, target KB embedding model/provider/dimension must match.
 
 ---
 

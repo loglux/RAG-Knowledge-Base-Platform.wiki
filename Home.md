@@ -39,6 +39,13 @@ Notes:
 - For search-only integrations (MCP tools), use `POST /api/v1/retrieve/` to avoid creating chat conversations.
 - KB-level retrieval defaults can be stored via `PUT /api/v1/knowledge-bases/{kb_id}/retrieval-settings`.
 
+### KB Transfer (Export/Import)
+
+- **UI:** Settings → **KB Transfer**
+- **Export:** `POST /api/v1/kb/export` (downloads `.tar.gz`)
+- **Import:** `POST /api/v1/kb/import` (multipart)
+- **Merge rules:** for targeted merge, select a **single-KB archive** and a **target KB** with the same embedding model/provider/dimension.
+
 
 - Each knowledge base can have multiple conversations.
 - Conversations can be renamed or deleted from the chat list.

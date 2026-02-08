@@ -1,7 +1,7 @@
 # Knowledge Base Platform - API Documentation
 
 **Version:** v1
-**Last Updated:** 2026-02-06
+**Last Updated:** 2026-02-08
 **Base URL:** `http://localhost:8004/api/v1`
 
 ## Table of Contents
@@ -16,6 +16,7 @@
    - [Documents](#documents)
    - [Chat & Conversations](#chat--conversations)
    - [Retrieve-only](#retrieve-only)
+   - [KB Transfer (Export/Import)](#kb-transfer-exportimport)
    - [Prompts & Self-Check](#prompts--self-check)
    - [Embeddings](#embeddings)
    - [LLM Models](#llm-models)
@@ -1003,6 +1004,72 @@ Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
     "filters": null,
     "elapsed_ms": 42
   }
+}
+```
+
+---
+
+### KB Transfer (Export/Import)
+
+Use these endpoints to export KBs as portable archives and import them into another system.
+
+#### `POST /kb/export`
+
+Export one or more knowledge bases as a `.tar.gz` archive.
+
+**Request Body:**
+```json
+{
+  "kb_ids": ["uuid-1", "uuid-2"],
+  "include": {
+    "documents": true,
+    "vectors": true,
+    "bm25": true,
+    "uploads": true,
+    "chats": false
+  }
+}
+```
+
+**Response:** `application/gzip` file download
+
+---
+
+#### `POST /kb/import`
+
+Import a KB archive (`multipart/form-data`).
+
+**Form Fields:**
+- `file`: exported archive
+- `options` (JSON string):
+```json
+{
+  "mode": "create",
+  "remap_ids": true,
+  "target_kb_id": null,
+  "include": {
+    "documents": true,
+    "vectors": true,
+    "bm25": true,
+    "uploads": true,
+    "chats": false
+  }
+}
+```
+
+**Notes:**
+- `mode=merge` merges by ID or into `target_kb_id` (single-KB archive only).
+- If vectors are included, the target KB must use the same embedding model/provider/dimension.
+- If vectors/BM25 are disabled, import will only persist documents + metadata.
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "kb_imported": 1,
+  "kb_created": 0,
+  "kb_updated": 1,
+  "warnings": []
 }
 ```
 
