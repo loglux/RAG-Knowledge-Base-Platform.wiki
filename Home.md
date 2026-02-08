@@ -44,6 +44,7 @@ Notes:
 - **UI:** Settings → **KB Transfer**
 - **Export:** `POST /api/v1/kb/export` (downloads `.tar.gz`)
 - **Import:** `POST /api/v1/kb/import` (multipart)
+- **Chats (Markdown):** `POST /api/v1/kb/export-chats-md` (separate `.zip` for reading)
 - **Merge rules:** for targeted merge, select a **single-KB archive** and a **target KB** with the same embedding model/provider/dimension.
 
 

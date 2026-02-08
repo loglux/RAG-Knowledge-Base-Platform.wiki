@@ -152,6 +152,7 @@
 |--------|----------|-------------|------|
 | POST | `/kb/export` | Export KB(s) to a `.tar.gz` archive | - |
 | POST | `/kb/import` | Import KB archive (multipart) | - |
+| POST | `/kb/export-chats-md` | Export chats as Markdown (`.zip`) | - |
 
 **Notes:**
 - `mode=merge` can target a KB via `target_kb_id` (single-KB archive only).

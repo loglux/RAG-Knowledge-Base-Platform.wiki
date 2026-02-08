@@ -1075,6 +1075,23 @@ Import a KB archive (`multipart/form-data`).
 
 ---
 
+### Chat Export (Markdown)
+
+#### `POST /kb/export-chats-md`
+
+Export chats as Markdown for offline reading (separate `.zip`, not for import).
+
+**Request Body:**
+```json
+{
+  "kb_ids": ["uuid-1", "uuid-2"]
+}
+```
+
+**Response:** `application/zip` file download
+
+---
+
 ### Prompts & Self-Check
 
 Manage editable system prompts for chat and self-check validation.
