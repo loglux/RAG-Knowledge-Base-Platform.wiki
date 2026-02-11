@@ -38,6 +38,11 @@ Notes:
 
 - For search-only integrations (MCP tools), use `POST /api/v1/retrieve/` to avoid creating chat conversations.
 - KB-level retrieval defaults can be stored via `PUT /api/v1/knowledge-bases/{kb_id}/retrieval-settings`.
+- MCP endpoint is mounted at `/mcp` (use the backend or frontend proxy).
+- Auth options:
+  - **Static MCP tokens** (Admin UI → MCP tab)
+  - **OAuth (Gateway)** via `POST /oauth/token` (password + refresh flow)
+- OAuth TTLs are configurable in Admin UI → MCP tab.
 
 ### KB Transfer (Export/Import)
 

@@ -264,6 +264,10 @@
 
 - Use `POST /api/v1/retrieve/` for MCP search tools (no chat side-effects).
 - Avoid `POST /api/v1/chat/` from MCP unless you want persistent conversations.
+- MCP endpoint: `/mcp`
+- Auth:
+  - Static MCP tokens (Admin UI → MCP)
+  - OAuth (Gateway): `POST /oauth/token` with password + refresh flow
 
 ## Common Patterns
 
