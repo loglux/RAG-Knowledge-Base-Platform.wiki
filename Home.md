@@ -2,6 +2,12 @@
 
 Welcome to the Knowledge Base Platform documentation!
 
+## Current Notes
+
+- API auth is enabled for protected routes after setup completion.
+- Reranking is implemented (Voyage/Cohere) and configurable in Chat/Settings.
+- Verify reranking in UI source cards (`reranked`, `rerank`, `pre`) or API logs (`Rerank applied`).
+
 ## Quick Links
 - 🔧 **[Troubleshooting Guide](Troubleshooting)** - Diagnose and fix issues
 

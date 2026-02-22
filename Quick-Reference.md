@@ -2,6 +2,8 @@
 
 **Base URL:** `http://localhost:8004/api/v1`
 
+Auth note: after setup completion, most API routes are protected and require bearer auth.
+
 ## Quick Navigation
 
 - [Health & Status](#health--status)
@@ -124,6 +126,14 @@
 - `hybrid_dense_weight`: Dense weight (default 0.7)
 - `hybrid_lexical_weight`: Lexical weight (default 0.3)
 
+**Reranking Parameters:**
+- `rerank_enabled`: enable rerank stage
+- `rerank_provider`: `auto`, `voyage`, `cohere`
+- `rerank_model`: model name for selected provider
+- `rerank_candidate_pool`: how many retrieved chunks are reranked
+- `rerank_top_n`: how many chunks to keep after rerank
+- `rerank_min_score`: optional relevance-score cutoff
+
 ---
 
 ## Retrieve-only
@@ -143,6 +153,8 @@
 - `context_expansion`: e.g. `['window']` (optional)
 - `context_window`: Window size (0–5)
 - `debug`: Include debug block in response (optional)
+
+Reranking fields are also supported on `/retrieve/` with the same semantics as `/chat/`.
 
 ---
 
@@ -256,6 +268,12 @@
 - `active_prompt_version_id`: Active chat prompt version
 - `active_self_check_prompt_version_id`: Active self-check prompt version
 - `show_prompt_versions`: Show prompt version badge in chat responses
+- `rerank_enabled`: Global default for reranking
+- `rerank_provider`: Global rerank provider (`auto|voyage|cohere`)
+- `rerank_model`: Global rerank model
+- `rerank_candidate_pool`: Global rerank candidate pool
+- `rerank_top_n`: Global post-rerank keep count
+- `rerank_min_score`: Global rerank score threshold
 
 ---
 

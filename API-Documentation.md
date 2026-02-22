@@ -1,7 +1,7 @@
 # Knowledge Base Platform - API Documentation
 
 **Version:** v1
-**Last Updated:** 2026-02-08
+**Last Updated:** 2026-02-22
 **Base URL:** `http://localhost:8004/api/v1`
 
 ## Table of Contents
@@ -38,6 +38,7 @@ The Knowledge Base Platform API provides a comprehensive set of endpoints for ma
 - **Document Processing**: Upload, process, and index documents with various chunking strategies
 - **RAG (Retrieval-Augmented Generation)**: Query knowledge bases with context-aware responses
 - **Multiple Embedding Providers**: Support for OpenAI, Voyage AI, and Ollama embeddings
+- **Optional Reranking**: Voyage/Cohere rerank stage after retrieval (dense/hybrid)
 - **Flexible Chunking**: Fixed-size, semantic, and paragraph-based chunking strategies
 - **Hybrid Search**: Combine dense vector search with BM25 lexical search
 - **Conversation Management**: Track and manage multi-turn conversations
@@ -47,12 +48,18 @@ The Knowledge Base Platform API provides a comprehensive set of endpoints for ma
 
 ## Authentication
 
-**Current Status**: No authentication required (MVP phase)
+Protected API routes require bearer auth after setup is completed.
 
-**Future Implementation**: JWT-based authentication with user management
+Public routes include:
+- `/api/v1/health`
+- `/api/v1/ready`
+- `/api/v1/info`
+- `/api/v1/setup/*` (write endpoints are guarded after setup completion)
+- `/api/v1/auth/*`
 
+For protected routes:
 ```http
-Authorization: Bearer <token>
+Authorization: Bearer <access_token>
 ```
 
 ---
@@ -1405,17 +1412,32 @@ Get settings metadata (available options).
 ```json
 {
   "bm25_match_modes": [
-    "best_fields",
-    "most_fields",
-    "cross_fields",
-    "phrase"
+    "strict",
+    "balanced",
+    "loose"
   ],
   "bm25_analyzers": [
-    "standard",
-    "simple",
-    "whitespace",
-    "keyword"
-  ]
+    "auto",
+    "mixed",
+    "ru",
+    "en"
+  ],
+  "rerank_providers": [
+    {"id": "auto", "label": "Auto (recommended)"},
+    {"id": "voyage", "label": "Voyage"},
+    {"id": "cohere", "label": "Cohere"}
+  ],
+  "rerank_models_by_provider": {
+    "voyage": [
+      {"id": "rerank-2.5", "pricing_unit": "tokens"},
+      {"id": "rerank-2.5-lite", "pricing_unit": "tokens"}
+    ],
+    "cohere": [
+      {"id": "rerank-v3.5", "pricing_unit": "searches"},
+      {"id": "rerank-multilingual-v3.0", "pricing_unit": "searches"}
+    ]
+  },
+  "rerank_pricing_formula": "(query_tokens * num_documents) + sum(document_tokens)"
 }
 ```
 
