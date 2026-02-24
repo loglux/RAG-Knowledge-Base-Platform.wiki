@@ -628,13 +628,15 @@ Delete a document and its vectors.
 
 **Response:** `204 No Content`
 
-**Note:** This performs a soft delete (sets `is_deleted=true`) and removes all associated vectors from Qdrant and OpenSearch.
+**Note:** This performs a soft delete (sets `is_deleted=true`), removes all associated vectors from Qdrant and OpenSearch, and deletes the original uploaded file from disk (`./uploads/`).
 
 ---
 
 #### `POST /documents/{doc_id}/reprocess`
 
-Reprocess a document with current KB settings.
+Reprocess a document with current KB settings. Deletes old vectors and re-indexes from scratch.
+
+For DOCX and PDF files, also re-extracts heading structure and page map from the original uploaded file before chunking. This means improvements to the parsing logic take effect without re-uploading the document.
 
 **Path Parameters:**
 - `doc_id`: Document UUID
@@ -810,8 +812,21 @@ Query a knowledge base with RAG.
       "filename": "install-guide.pdf",
       "chunk_index": 5,
       "metadata": {
-        "section": "Installation",
-        "page": 3
+        "section_heading": "Installation",
+        "section_path": "Chapter 2 > Installation",
+        "section_level": 2,
+        "page_number": 42,
+        "page_number_physical": 3,
+        "source_type": "dense",
+        "dense_score_raw": 0.87,
+        "lexical_score_raw": 0.61,
+        "combined_score": 0.78,
+        "rerank_applied": true,
+        "rerank_provider": "voyage",
+        "rerank_model": "rerank-2",
+        "rerank_score": 0.91,
+        "pre_rerank_score": 0.78,
+        "contextual_description": "Section describing step-by-step installation on Linux."
       }
     }
   ],
