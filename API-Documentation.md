@@ -195,7 +195,7 @@ Get API information and configuration.
     "max_chunk_size": 2000,
     "chunk_overlap": 200
   },
-  "supported_formats": ["txt", "md", "fb2", "docx"]
+  "supported_formats": ["txt", "md", "fb2", "docx", "pdf"]
 }
 ```
 
@@ -507,6 +507,7 @@ curl -X POST http://localhost:8004/api/v1/documents/ \
 - Markdown (`.md`)
 - FB2 (`.fb2`)
 - Word Documents (`.docx`)
+- PDF (`.pdf`) — text-based PDFs; scanned documents are not supported
 
 ---
 

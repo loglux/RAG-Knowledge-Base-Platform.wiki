@@ -7,6 +7,7 @@ Welcome to the Knowledge Base Platform documentation!
 - API auth is enabled for protected routes after setup completion.
 - Reranking is implemented (Voyage/Cohere) and configurable in Chat/Settings.
 - Verify reranking in UI source cards (`reranked`, `rerank`, `pre`) or API logs (`Rerank applied`).
+- **PDF support added**: text-based PDFs are now supported (TXT, MD, FB2, DOCX, PDF). Heading structure is extracted at upload time for all formats and stored as `section_heading`/`section_path`/`section_level` in Qdrant payload.
 
 ## Quick Links
 - 🔧 **[Troubleshooting Guide](Troubleshooting)** - Diagnose and fix issues
