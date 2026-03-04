@@ -1,7 +1,7 @@
 # Knowledge Base Platform - API Documentation
 
 **Version:** v1
-**Last Updated:** 2026-02-22
+**Last Updated:** 2026-02-01
 **Base URL:** `http://localhost:8004/api/v1`
 
 ## Table of Contents
@@ -15,9 +15,6 @@
    - [Knowledge Bases](#knowledge-bases)
    - [Documents](#documents)
    - [Chat & Conversations](#chat--conversations)
-   - [Retrieve-only](#retrieve-only)
-   - [KB Transfer (Export/Import)](#kb-transfer-exportimport)
-   - [Prompts & Self-Check](#prompts--self-check)
    - [Embeddings](#embeddings)
    - [LLM Models](#llm-models)
    - [Ollama Integration](#ollama-integration)
@@ -38,7 +35,6 @@ The Knowledge Base Platform API provides a comprehensive set of endpoints for ma
 - **Document Processing**: Upload, process, and index documents with various chunking strategies
 - **RAG (Retrieval-Augmented Generation)**: Query knowledge bases with context-aware responses
 - **Multiple Embedding Providers**: Support for OpenAI, Voyage AI, and Ollama embeddings
-- **Optional Reranking**: Voyage/Cohere rerank stage after retrieval (dense/hybrid)
 - **Flexible Chunking**: Fixed-size, semantic, and paragraph-based chunking strategies
 - **Hybrid Search**: Combine dense vector search with BM25 lexical search
 - **Conversation Management**: Track and manage multi-turn conversations
@@ -48,18 +44,12 @@ The Knowledge Base Platform API provides a comprehensive set of endpoints for ma
 
 ## Authentication
 
-Protected API routes require bearer auth after setup is completed.
+**Current Status**: No authentication required (MVP phase)
 
-Public routes include:
-- `/api/v1/health`
-- `/api/v1/ready`
-- `/api/v1/info`
-- `/api/v1/setup/*` (write endpoints are guarded after setup completion)
-- `/api/v1/auth/*`
+**Future Implementation**: JWT-based authentication with user management
 
-For protected routes:
 ```http
-Authorization: Bearer <access_token>
+Authorization: Bearer <token>
 ```
 
 ---
@@ -85,14 +75,14 @@ List endpoints support pagination:
   "items": [...],
   "total": 100,
   "page": 1,
-  "page_size": 10,
+  "page_size": 20,
   "pages": 5
 }
 ```
 
 **Query Parameters:**
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 10, max: 100)
+- `page_size`: Items per page (default: 20, max: 100)
 
 ---
 
@@ -122,16 +112,6 @@ List endpoints support pagination:
 | 503 | Service Unavailable | Dependency unavailable |
 
 ---
-
-
-### MCP Integration Notes
-
-- Use `POST /api/v1/retrieve/` for MCP search tools (no chat side-effects).
-- Avoid `POST /api/v1/chat/` from MCP unless you want persistent conversations.
-- MCP endpoint: `/mcp`
-- Auth:
-  - Static MCP tokens (Admin UI → MCP)
-  - OAuth (Gateway): `POST /oauth/token` with password + refresh flow
 
 ## API Endpoints
 
@@ -181,7 +161,7 @@ Get API information and configuration.
 ```json
 {
   "version": "1.0.0",
-  "environment": "production",
+  "environment": "development",
   "features": {
     "async_processing": true,
     "cache": false,
@@ -195,7 +175,7 @@ Get API information and configuration.
     "max_chunk_size": 2000,
     "chunk_overlap": 200
   },
-  "supported_formats": ["txt", "md", "fb2", "docx", "pdf"]
+  "supported_formats": ["txt", "md", "fb2"]
 }
 ```
 
@@ -221,7 +201,7 @@ Create a new knowledge base.
   "bm25_min_should_match": 1,
   "bm25_use_phrase": false,
   "bm25_analyzer": "standard",
-  "structure_llm_model": "gpt-4o-mini"
+  "contextual_description_enabled": true
 }
 ```
 
@@ -239,7 +219,7 @@ Create a new knowledge base.
 - `bm25_min_should_match`: Minimum matches for BM25 (default: 1)
 - `bm25_use_phrase`: Use phrase matching (default: false)
 - `bm25_analyzer`: Text analyzer (default: "standard")
-- `structure_llm_model`: Model for structure analysis (default: from settings)
+- `contextual_description_enabled`: KB-level contextual description toggle (`true`/`false`/`null`)
 
 **Response:** `201 Created`
 ```json
@@ -270,7 +250,7 @@ List all knowledge bases with pagination.
 
 **Query Parameters:**
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 10, max: 100)
+- `page_size`: Items per page (default: 20)
 
 **Response:** `200 OK`
 ```json
@@ -289,7 +269,7 @@ List all knowledge bases with pagination.
   ],
   "total": 1,
   "page": 1,
-  "page_size": 10,
+  "page_size": 20,
   "pages": 1
 }
 ```
@@ -322,7 +302,7 @@ Get knowledge base details.
   "bm25_min_should_match": 1,
   "bm25_use_phrase": false,
   "bm25_analyzer": "standard",
-  "structure_llm_model": "gpt-4o-mini",
+  "contextual_description_enabled": true,
   "created_at": "2026-02-01T12:00:00Z",
   "updated_at": "2026-02-01T12:00:00Z"
 }
@@ -344,7 +324,8 @@ Update knowledge base configuration.
   "description": "Updated description",
   "chunk_size": 1200,
   "chunk_overlap": 250,
-  "bm25_match_mode": "cross_fields"
+  "bm25_match_mode": "cross_fields",
+  "contextual_description_enabled": false
 }
 ```
 
@@ -372,11 +353,15 @@ Reprocess all documents in a knowledge base.
 **Path Parameters:**
 - `kb_id`: Knowledge base UUID
 
+**Query Parameters:**
+- `detect_duplicates`: Recompute duplicate chunk summary (`true`/`false`, default: `false`)
+- `contextual_description_enabled`: Optional per-request override (`true`/`false`); if omitted, KB/global defaults are used
+
 **Response:** `200 OK`
 ```json
 {
-  "message": "Reprocessing started for 15 documents",
-  "document_count": 15
+  "queued": 15,
+  "knowledge_base_id": "uuid"
 }
 ```
 
@@ -400,65 +385,6 @@ Clean up orphaned vector chunks from deleted documents.
 
 ---
 
-
-#### `GET /knowledge-bases/{kb_id}/retrieval-settings`
-
-Get stored and effective retrieval settings for a knowledge base.
-
-**Response:** `200 OK`
-```json
-{
-  "stored": {
-    "top_k": 8,
-    "retrieval_mode": "hybrid"
-  },
-  "effective": {
-    "top_k": 8,
-    "retrieval_mode": "hybrid",
-    "lexical_top_k": 20,
-    "hybrid_dense_weight": 0.6,
-    "hybrid_lexical_weight": 0.4,
-    "score_threshold": 0.0,
-    "use_structure": false,
-    "use_mmr": false,
-    "mmr_diversity": 0.5,
-    "bm25_match_mode": "balanced"
-  }
-}
-```
-
----
-
-#### `PUT /knowledge-bases/{kb_id}/retrieval-settings`
-
-Update retrieval settings for a knowledge base (stored as JSON overrides).
-
-**Request Body (partial allowed):**
-```json
-{
-  "top_k": 8,
-  "retrieval_mode": "hybrid",
-  "lexical_top_k": 30,
-  "hybrid_dense_weight": 0.6,
-  "hybrid_lexical_weight": 0.4,
-  "bm25_match_mode": "balanced",
-  "use_mmr": true,
-  "mmr_diversity": 0.6
-}
-```
-
-**Response:** `200 OK` (same envelope as GET)
-
----
-
-#### `DELETE /knowledge-bases/{kb_id}/retrieval-settings`
-
-Clear stored retrieval settings (revert to global defaults).
-
-**Response:** `200 OK` (effective settings only)
-
----
-
 ### Documents
 
 #### `POST /documents/`
@@ -470,14 +396,16 @@ Upload and process a document.
 **Form Fields:**
 - `file`: File to upload (required)
 - `knowledge_base_id`: Target knowledge base UUID (required)
-- `filename`: Custom filename (optional, uses uploaded filename if not provided)
+- `detect_duplicates`: Compute duplicate chunk summary (`true`/`false`, optional)
+- `contextual_description_enabled`: Optional per-request override (`true`/`false`) for contextual description generation
 
 **Example with curl:**
 ```bash
 curl -X POST http://localhost:8004/api/v1/documents/ \
   -F "file=@document.pdf" \
   -F "knowledge_base_id=uuid" \
-  -F "filename=my-document.pdf"
+  -F "detect_duplicates=false" \
+  -F "contextual_description_enabled=true"
 ```
 
 **Response:** `201 Created`
@@ -486,7 +414,7 @@ curl -X POST http://localhost:8004/api/v1/documents/ \
   "id": "uuid",
   "filename": "document.pdf",
   "file_size": 1024000,
-  "file_type": "docx",
+  "file_type": "pdf",
   "status": "pending",
   "embeddings_status": "pending",
   "bm25_status": "pending",
@@ -503,11 +431,11 @@ curl -X POST http://localhost:8004/api/v1/documents/ \
 **File Size Limit:** 50 MB (configurable)
 
 **Supported Formats:**
+- PDF (`.pdf`)
+- Word Documents (`.docx`)
 - Text (`.txt`)
 - Markdown (`.md`)
-- FB2 (`.fb2`)
-- Word Documents (`.docx`)
-- PDF (`.pdf`) — text-based PDFs; scanned documents are not supported
+- HTML (`.html`)
 
 ---
 
@@ -519,7 +447,7 @@ List documents with filtering and pagination.
 - `knowledge_base_id`: Filter by knowledge base (required)
 - `status`: Filter by status (`pending`, `processing`, `completed`, `failed`)
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 10, max: 100)
+- `page_size`: Items per page (default: 20)
 
 **Response:** `200 OK`
 ```json
@@ -542,7 +470,7 @@ List documents with filtering and pagination.
   ],
   "total": 15,
   "page": 1,
-  "page_size": 10,
+  "page_size": 20,
   "pages": 1
 }
 ```
@@ -555,6 +483,10 @@ Get document details with content.
 
 **Path Parameters:**
 - `doc_id`: Document UUID
+
+**Query Parameters:**
+- `detect_duplicates`: Recompute duplicate chunk summary (`true`/`false`, default: `false`)
+- `contextual_description_enabled`: Optional per-request override (`true`/`false`); if omitted, KB/global defaults are used
 
 **Response:** `200 OK`
 ```json
@@ -798,7 +730,6 @@ Query a knowledge base with RAG.
 - `mmr_diversity`: MMR diversity factor 0-1 (default: 0.5)
 - `context_expansion`: Context expansion modes (e.g., `["window"]`)
 - `context_window`: Window size (chunks on each side) for windowed retrieval (default: 0)
-- `use_self_check`: Enable two-stage answer validation (default: true)
 
 **Response:** `200 OK`
 ```json
@@ -868,7 +799,7 @@ List all conversations.
 **Query Parameters:**
 - `knowledge_base_id`: Filter by KB (optional)
 - `page`: Page number (default: 1)
-- `page_size`: Items per page (default: 10, max: 100)
+- `page_size`: Items per page (default: 20)
 
 **Response:** `200 OK`
 ```json
@@ -970,206 +901,6 @@ Delete a conversation.
 - `conversation_id`: Conversation UUID
 
 **Response:** `204 No Content`
-
----
-
-
-### Retrieve-only
-
-#### `POST /retrieve/`
-
-Retrieve chunks without generating an LLM answer. Useful for MCP `search` tools.
-
-**Request Body:**
-
-(Optional) Set `debug: true` to include extra metadata in the response.
-
-```json
-{
-  "query": "What is this about?",
-  "knowledge_base_id": "uuid",
-  "top_k": 5,
-  "retrieval_mode": "dense",
-  "score_threshold": 0.2,
-  "use_mmr": false,
-  "debug": true
-}
-```
-
-**Response:** `200 OK`
-```json
-{
-  "query": "What is this about?",
-  "knowledge_base_id": "uuid",
-  "total_found": 5,
-  "chunks": [
-    {
-      "text": "...",
-      "score": 0.87,
-      "document_id": "doc-uuid",
-      "filename": "doc.txt",
-      "chunk_index": 0,
-      "metadata": {}
-    }
-  ],
-  "context": "[Source 1: ...]
-...",
-  "settings": {
-    "top_k": 5,
-    "retrieval_mode": "dense",
-    "lexical_top_k": 20,
-    "hybrid_dense_weight": 0.6,
-    "hybrid_lexical_weight": 0.4,
-    "score_threshold": 0.0,
-    "use_structure": false,
-    "use_mmr": false,
-    "mmr_diversity": 0.5
-  },
-  "debug": {
-    "mode_requested": "dense",
-    "mode_used": "dense",
-    "filters": null,
-    "elapsed_ms": 42
-  }
-}
-```
-
----
-
-### KB Transfer (Export/Import)
-
-Use these endpoints to export KBs as portable archives and import them into another system.
-
-#### `POST /kb/export`
-
-Export one or more knowledge bases as a `.tar.gz` archive.
-
-**Request Body:**
-```json
-{
-  "kb_ids": ["uuid-1", "uuid-2"],
-  "include": {
-    "documents": true,
-    "vectors": true,
-    "bm25": true,
-    "uploads": true,
-    "chats": false
-  }
-}
-```
-
-**Response:** `application/gzip` file download
-
----
-
-#### `POST /kb/import`
-
-Import a KB archive (`multipart/form-data`).
-
-**Form Fields:**
-- `file`: exported archive
-- `options` (JSON string):
-```json
-{
-  "mode": "create",
-  "remap_ids": true,
-  "target_kb_id": null,
-  "include": {
-    "documents": true,
-    "vectors": true,
-    "bm25": true,
-    "uploads": true,
-    "chats": false
-  }
-}
-```
-
-**Notes:**
-- `mode=merge` merges by ID or into `target_kb_id` (single-KB archive only).
-- If vectors are included, the target KB must use the same embedding model/provider/dimension.
-- If vectors/BM25 are disabled, import will only persist documents + metadata.
-
-**Response:**
-```json
-{
-  "status": "ok",
-  "kb_imported": 1,
-  "kb_created": 0,
-  "kb_updated": 1,
-  "warnings": []
-}
-```
-
----
-
-### Chat Export (Markdown)
-
-#### `POST /kb/export-chats-md`
-
-Export chats as Markdown for offline reading (separate `.zip`, not for import).
-
-**Request Body:**
-```json
-{
-  "kb_ids": ["uuid-1", "uuid-2"]
-}
-```
-
-**Response:** `application/zip` file download
-
----
-
-### Prompts & Self-Check
-
-Manage editable system prompts for chat and self-check validation.
-
-#### `GET /prompts/`
-List chat prompt versions (most recent first).
-
-#### `GET /prompts/active`
-Get the active chat prompt version.
-
-#### `GET /prompts/{prompt_id}`
-Get a specific chat prompt version.
-
-#### `POST /prompts/`
-Create a new chat prompt version.
-
-**Request Body:**
-```json
-{
-  "name": "My Chat Prompt",
-  "system_content": "You are a helpful assistant...",
-  "activate": true
-}
-```
-
-#### `POST /prompts/{prompt_id}/activate`
-Activate a chat prompt version.
-
-#### `GET /prompts/self-check`
-List self-check prompt versions.
-
-#### `GET /prompts/self-check/active`
-Get the active self-check prompt version.
-
-#### `GET /prompts/self-check/{prompt_id}`
-Get a specific self-check prompt version.
-
-#### `POST /prompts/self-check`
-Create a new self-check prompt version.
-
-**Request Body:**
-```json
-{
-  "name": "Self-Check Prompt",
-  "system_content": "You are a critical reviewer...",
-  "activate": true
-}
-```
-
-#### `POST /prompts/self-check/{prompt_id}/activate`
-Activate a self-check prompt version.
 
 ---
 
@@ -1374,7 +1105,6 @@ Get current application settings.
   "top_k": 5,
   "max_context_chars": 4000,
   "score_threshold": 0.0,
-  "use_structure": false,
   "retrieval_mode": "dense",
   "lexical_top_k": 10,
   "hybrid_dense_weight": 0.7,
@@ -1383,7 +1113,7 @@ Get current application settings.
   "bm25_min_should_match": 1,
   "bm25_use_phrase": false,
   "bm25_analyzer": "standard",
-  "structure_requests_per_minute": 10,
+  "contextual_description_enabled": false,
   "kb_chunk_size": 1000,
   "kb_chunk_overlap": 200,
   "kb_upsert_batch_size": 100,
@@ -1404,7 +1134,7 @@ Update application settings.
   "llm_model": "gpt-4o-mini",
   "temperature": 0.5,
   "top_k": 10,
-  "use_structure": true
+  "contextual_description_enabled": true
 }
 ```
 
@@ -1428,32 +1158,17 @@ Get settings metadata (available options).
 ```json
 {
   "bm25_match_modes": [
-    "strict",
-    "balanced",
-    "loose"
+    "best_fields",
+    "most_fields",
+    "cross_fields",
+    "phrase"
   ],
   "bm25_analyzers": [
-    "auto",
-    "mixed",
-    "ru",
-    "en"
-  ],
-  "rerank_providers": [
-    {"id": "auto", "label": "Auto (recommended)"},
-    {"id": "voyage", "label": "Voyage"},
-    {"id": "cohere", "label": "Cohere"}
-  ],
-  "rerank_models_by_provider": {
-    "voyage": [
-      {"id": "rerank-2.5", "pricing_unit": "tokens"},
-      {"id": "rerank-2.5-lite", "pricing_unit": "tokens"}
-    ],
-    "cohere": [
-      {"id": "rerank-v3.5", "pricing_unit": "searches"},
-      {"id": "rerank-multilingual-v3.0", "pricing_unit": "searches"}
-    ]
-  },
-  "rerank_pricing_formula": "(query_tokens * num_documents) + sum(document_tokens)"
+    "standard",
+    "simple",
+    "whitespace",
+    "keyword"
+  ]
 }
 ```
 
@@ -1482,7 +1197,7 @@ interface KnowledgeBase {
   bm25_min_should_match: number | null
   bm25_use_phrase: boolean | null
   bm25_analyzer: string | null
-  structure_llm_model: string | null
+  contextual_description_enabled: boolean | null
   created_at: string
   updated_at: string
 }
