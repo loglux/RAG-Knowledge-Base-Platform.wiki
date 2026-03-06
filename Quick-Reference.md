@@ -146,6 +146,7 @@ Auth note: after setup completion, most API routes are protected and require bea
 - `query`: Search query (required)
 - `knowledge_base_id`: Target KB (required)
 - `top_k`: Chunks to retrieve (optional)
+- `document_ids`: Limit retrieval to specific document UUIDs inside the KB (optional)
 - `retrieval_mode`: `dense` or `hybrid` (optional)
 - `score_threshold`: Minimum score filter (optional)
 - `use_structure`: Structure-aware retrieval (optional)
@@ -282,6 +283,7 @@ Reranking fields are also supported on `/retrieve/` with the same semantics as `
 
 - Use `POST /api/v1/retrieve/` for MCP search tools (no chat side-effects).
 - Avoid `POST /api/v1/chat/` from MCP unless you want persistent conversations.
+- MCP tools `retrieve_chunks` and `rag_query` accept `options.document_ids` (`UUID` or `UUID[]`) for document-level filtering.
 - MCP endpoint: `/mcp`
 - Auth:
   - Static MCP tokens (Admin UI → MCP)
